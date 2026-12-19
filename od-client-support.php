@@ -104,6 +104,69 @@ function should_display_support( string $surface ): bool {
 	return true === ( $settings['visibility'][ $surface ] ?? false );
 }
 
+/**
+ * サイトダッシュボードに相談窓口を登録する。
+ */
+function register_support_dashboard_widget(): void {
+	if ( ! should_display_support( 'dashboard' ) ) {
+		return;
+	}
+
+	$settings = get_support_settings();
+
+	wp_add_dashboard_widget(
+		'od_client_support',
+		esc_html( $settings['copy']['dashboard_title'] ?? __( 'サポート', 'od-client-support' ) ),
+		static function () use ( $settings ): void {
+			render_support_dashboard_widget( $settings );
+		}
+	);
+}
+
+/**
+ * 共通設定を使って相談窓口を表示する。
+ *
+ * @param array $settings 共通設定.
+ */
+function render_support_dashboard_widget( array $settings ): void {
+	foreach ( $settings['images'] as $url ) {
+		?>
+		<img src="<?php echo esc_url( $url ); ?>" alt="" width="64">
+		<?php
+	}
+
+	foreach ( $settings['provider'] as $value ) {
+		?>
+		<p><?php echo esc_html( $value ); ?></p>
+		<?php
+	}
+
+	if ( ! empty( $settings['topics'] ) ) {
+		?>
+		<ul class="ul-disc">
+			<?php foreach ( $settings['topics'] as $topic ) : ?>
+				<li><?php echo esc_html( $topic ); ?></li>
+			<?php endforeach; ?>
+		</ul>
+		<?php
+	}
+
+	if ( isset( $settings['copy']['fees'] ) ) {
+		?>
+		<p><?php echo esc_html( $settings['copy']['fees'] ); ?></p>
+		<?php
+	}
+
+	if ( isset( $settings['links']['contact'] ) ) {
+		$contact = $settings['links']['contact'];
+		?>
+		<p><a class="button button-primary" href="<?php echo esc_url( $contact['url'], array( 'http', 'https', 'mailto' ) ); ?>"><?php echo esc_html( $contact['label'] ); ?></a></p>
+		<?php
+	}
+}
+
+add_action( 'wp_dashboard_setup', __NAMESPACE__ . '\register_support_dashboard_widget' );
+
 add_action(
 	'init',
 	static function (): void {

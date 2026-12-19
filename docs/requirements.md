@@ -17,7 +17,7 @@
 
 ## 主要機能と受け入れ条件
 
-機能の現在状態はすべて **PLANNED**。具体的な前提、操作、合格結果は [検証計画](testing.md) に記載する。
+F-001 の相談窓口は実装済み。具体的な前提、操作、合格結果は [検証計画](testing.md) に記載する。
 
 | ID | 機能 | 受け入れ条件 | 根拠 |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ mu-plugin、強制有効化・無効化禁止、サイドメニュー、設定�
 | --- | --- |
 | 最低 PHP 版・実運用 PHP 版、WordPress 7.2 の具体的なパッチ | 開発環境とプラグインの最低 PHP は、既存の OD Admin Manual に合わせて 8.3。WordPress は公式配布の 7.2。対象サイトの実運用 PHP 版は配布前に照合 |
 | 連絡先メール、ロゴ・担当者画像、任意の装飾 | 確認済み連絡先と利用許可を得た素材を使う。提供までは該当表示を省く |
-| 内部識別子 | ウィジェット ID `od_client_support`、AJAX アクション `od_client_support_get_site_info` は候補。WordPress の登録箇所と既存規約を確認 |
+| 内部識別子 | ウィジェット ID は `od_client_support` に確定。WordPress が利用者ごとの表示・配置を保持できるよう固定する。AJAX アクション `od_client_support_get_site_info` は候補 |
 | 診断整形と Clipboard API の操作段階 | 対象 Core で `WP_Debug_Data` の利用可否と private 項目の除外を検証。HTTPS の Chrome と Safari で確認し、必要なら取得とコピーを二段階にする |
 | 初回版とライセンス | 起動部の版は `0.0.0`、初回運用版の候補は `1.0.0`。ライセンスは採用した更新ライブラリと揃えて `GPL-2.0-or-later` |
 | リポジトリの可視性、ライブラリ版、配布手順 | `Olein-jp/od-client-support` は公開リポジトリ。更新ライブラリは Composer のロックで固定し、配布方法は [保守・配布計画](maintenance.md) に記載。実際の公開 Release を使う更新は配布前に確認 |
