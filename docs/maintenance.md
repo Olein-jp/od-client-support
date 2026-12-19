@@ -1,6 +1,6 @@
 # 保守・配布計画
 
-OD Client Support（スラッグ `od-client-support`）のプラグインルートはリポジトリルート。メイン PHP は開発指示書 §2 に従い `od-client-support.php` を予定する。ローカルの `origin` は `Olein-jp/od-client-support` を指す。INIT 時点ではローカルの `main` に初回コミットがなく、本体、開発設定、配布設定は未作成。
+OD Client Support（スラッグ `od-client-support`）のプラグインルートはリポジトリルート。メイン PHP は `od-client-support.php`。配布先は公開リポジトリの `Olein-jp/od-client-support`。
 
 ## 正本と互換性
 
@@ -8,15 +8,29 @@ OD Client Support（スラッグ `od-client-support`）のプラグインルー�
 
 ## 実行環境
 
-開発・検証環境と起動・停止コマンドは構成確定後に記載する。既存の wp-env 等を確認し、採用時は WordPress の版を指定する設定、コードのマッピング、専用ポートと DB、起動・停止の作業ディレクトリを記録する。対象は開発時点での WordPress 7.2 最新安定パッチと、確定した最低・実運用 PHP。実測は各サイト・ランナーで行い、WP-CLI が利用できる環境での `wp core version` と、実際に使用する PHP ランタイムの版を記録する。必須チェックの順番・成功条件・必要な証拠は検証計画に従う。
+リポジトリのルートで実行する。Docker と Docker Compose v2、Node.js 22.13 以上、npm、PHP 8.3 以上、Composer 2、rsync が必要。ZIP の作成時は zip と unzip も使う。初期構成では WordPress 公式配布の 7.2 と PHP 8.3 を指定する。PHP の下限は既存の OD Admin Manual と揃え、実運用サイトの PHP 版は配布前に照合する。wp-env はこのリポジトリをプラグインとしてマウントし、専用 DB と `WP_DEBUG` が有効なサイトを http://localhost:8896/ に用意する。wp-env が同時に作るテストサイトのポートは 8897。
+
+```sh
+npm ci
+composer install
+composer run build-runtime
+composer run lint:php
+composer run lint
+npm run env:start
+npm run env:cli -- core version
+npm run env:cli -- eval 'echo PHP_VERSION, PHP_EOL;'
+npm run env:cli -- plugin get od-client-support --fields=name,status,version
+npm run env:stop
+```
+
+依存を変更したら `composer run build-runtime` を再実行する。現段階は WordPress 上で有効化できる起動部と更新登録まで。最初の機能 F-001 の受け入れ確認は [検証計画](testing.md) に従う。
 
 ## 版管理と配布
 
-配布方式は **planned**。開発指示書 §11 の GitHub Releases による通常更新を予定する。現在の運用経路、GitHub 上の可視性、公開対象ブランチ、開始条件、承認者と必要権限は未確認。開発・配布手順を確定する際に、既存の OD 系プラグインと対象リポジトリの運用を照合する。
-
-- 対象環境で動作する `inc2734/wp-github-plugin-updater` を選び、Composer で固定する。ライブラリが参照する配布先と ZIP アセットの仕様を採用版の README・リリース・ソースで確認する。非公開の場合は承認済みの認証方式を確認し、利用できる方式が判明するまで配布判断を保留する。
-- プラグインヘッダー、対象タグ、リリース内の版を同期する。初回版の候補は `1.0.0`。将来導入する場合、`Stable tag` は配布版、`Tested up to` は実測した WordPress 互換性として扱う。
-- 梱包は作業用コピーで行う。依存導入は `composer install --no-dev` 等を予定し、具体的な引数と梱包手順はマニフェストとロックの確定後に記録する。ZIP は最上位の `od-client-support/` にメイン PHP とランタイム依存を含め、テスト、開発依存、ローカル設定、認証情報を除く。
-- 公開前に必須チェックと ZIP のインストール・旧版からの更新を検証し、承認済みの手順を使う。公開後は予定したリリースの版・アセット・取得権限と検証用サイトでの通知・更新を照合する。失敗時は追加展開を保留し、影響と原因を記録して承認済みの復旧手順を確認する。
+- 現在の `0.0.0` は足場整備時の版。初回運用版の候補は `1.0.0`。ライセンスは更新ライブラリと揃えて GPL-2.0-or-later を採用する。
+- 更新ライブラリの採用版は Composer のロックで固定する。PHP-Scoper で更新ライブラリと Parsedown をプラグイン固有の名前空間に変換し、生成物を `vendor-scoped/` に置く。
+- ローカルでは `bash scripts/package-release.sh 0.0.0` で `dist/od-client-support.zip` を生成できる。ZIP の中身は `od-client-support/` 以下にメイン PHP、ライセンス、実行時依存を含む。機能のファイルを追加したら、梱包スクリプトの同梱対象と配布 ZIP を確認する。
+- [必須検証](testing.md) と公開承認を完了した版は、プラグインヘッダーと同じ `x.y.z` のタグを GitHub へ push する。`v` 接頭辞は付けない。GitHub Actions が PHP と ZIP を検査し、そのタグの GitHub Release に `od-client-support.zip` を添付して公開する。
+- WordPress は GitHub の最新の公開 Release を取得し、より新しい版があれば「ダッシュボード → 更新」とプラグイン一覧に表示する。初回の手動インストールにも同じ ZIP を使う。配布後は検証用サイトで更新通知、取得、更新後の動作を確認する。
 
 別途依頼された互換性検証では、使用可能なら `wp-plugin-maintenance` の実行記録に実測版、必須テスト ID と証拠を渡す。

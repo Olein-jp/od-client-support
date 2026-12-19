@@ -1,0 +1,5 @@
+/node_modules/
+/vendor/
+/vendor-scoped/
+/dist/
+.wp-env.override.json
