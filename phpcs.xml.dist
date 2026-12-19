@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <ruleset name="OD Client Support">
 	<file>od-client-support.php</file>
+	<file>config/support.php</file>
 	<rule ref="WordPress"/>
 	<rule ref="WordPress.WP.I18n">
 		<properties>

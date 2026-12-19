@@ -23,7 +23,7 @@
   },
   "scripts": {
     "build-runtime": "bash scripts/build-runtime.sh",
-    "lint:php": "php -l od-client-support.php",
+    "lint:php": ["php -l od-client-support.php", "php -l config/support.php"],
     "lint": "phpcs"
   }
 }

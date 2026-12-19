@@ -31,6 +31,7 @@
 
 ### 共通設定の初期内容
 
+- 問い合わせ導線はサイト管理画面に限り、ログイン済みで `edit_others_posts` を持つ利用者に表示する。他の利用者の投稿も編集する担当者を対象とするためにこの権限を採用する。標準ロールでは管理者と編集者が該当し、投稿者・寄稿者・購読者は対象外。カスタムロールも同じ権限で判定する。診断は別途 `view_site_health_checks` を必要とする。 [WordPress のロールと権限](https://wordpress.org/documentation/article/roles-and-capabilities/)
 - 事業者は Olein Design（オレインデザイン）、担当は久野 晃司。営業時間は平日9:00〜15:00（コアタイム）、返信は原則2営業日以内で、繁忙時は時間をいただく場合がある。
 - 問い合わせ先は [お問い合わせ](https://olein-design.com/contact)。管理バーの子候補には問い合わせ、保守・運用支援、公式サイトを含める。[保守・運用支援](https://olein-design.com/service/maintain)、[公式サイト](https://olein-design.com/)
 - ダッシュボードの初期見出しは「ホームページのご相談・サポート」。相談例は文章・画像・ページの変更、WordPress 操作、不具合、改善・機能追加、更新・保守。保守契約がなくても相談でき、有償作業は事前に案内する。
@@ -45,9 +46,8 @@ mu-plugin、強制有効化・無効化禁止、サイドメニュー、設定�
 | 項目 | 確認・決定に使う根拠 |
 | --- | --- |
 | 最低 PHP 版・実運用 PHP 版、WordPress 7.2 の具体的なパッチ | 開発環境とプラグインの最低 PHP は、既存の OD Admin Manual に合わせて 8.3。WordPress は公式配布の 7.2。対象サイトの実運用 PHP 版は配布前に照合 |
-| 問い合わせ導線の capability | `edit_posts`、`manage_options` 等は候補。管理者・編集者・導線のみ許可する利用者・対象外ユーザーの境界を決定し README に明記 |
 | 連絡先メール、ロゴ・担当者画像、任意の装飾 | 確認済み連絡先と利用許可を得た素材を使う。提供までは該当表示を省く |
-| 設定ファイルと内部識別子 | `config/support.php`、ウィジェット ID `od_client_support`、AJAX アクション `od_client_support_get_site_info` は候補。WordPress の登録箇所と既存規約を確認 |
+| 内部識別子 | ウィジェット ID `od_client_support`、AJAX アクション `od_client_support_get_site_info` は候補。WordPress の登録箇所と既存規約を確認 |
 | 診断整形と Clipboard API の操作段階 | 対象 Core で `WP_Debug_Data` の利用可否と private 項目の除外を検証。HTTPS の Chrome と Safari で確認し、必要なら取得とコピーを二段階にする |
 | 初回版とライセンス | 起動部の版は `0.0.0`、初回運用版の候補は `1.0.0`。ライセンスは採用した更新ライブラリと揃えて `GPL-2.0-or-later` |
 | リポジトリの可視性、ライブラリ版、配布手順 | `Olein-jp/od-client-support` は公開リポジトリ。更新ライブラリは Composer のロックで固定し、配布方法は [保守・配布計画](maintenance.md) に記載。実際の公開 Release を使う更新は配布前に確認 |

@@ -16,6 +16,11 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/$slug"
 cp "$slug.php" LICENSE "$stage/$slug/"
+cp -R config "$stage/$slug/"
+if [[ -d assets/images ]]; then
+    mkdir "$stage/$slug/assets"
+    cp -R assets/images "$stage/$slug/assets/"
+fi
 bash scripts/build-runtime.sh "$stage/$slug"
 
 # 配布 ZIP 単体で分離済みの依存を解決できることを確認する。

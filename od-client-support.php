@@ -24,6 +24,86 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * 各導線が使う共通設定を現在のロケールで取得する。
+ *
+ * @return array 共通設定。導線で出力するときは各値を出力先に合わせてエスケープする。
+ */
+function get_support_settings(): array {
+	$settings = require __DIR__ . '/config/support.php';
+
+	foreach ( array( 'provider', 'copy', 'topics' ) as $section ) {
+		$settings[ $section ] = array_filter(
+			array_map( 'trim', $settings[ $section ] ),
+			static fn( string $value ): bool => '' !== $value
+		);
+	}
+
+	foreach ( $settings['links'] as $key => $link ) {
+		$label = trim( $link['label'] );
+		$url   = trim( $link['url'] );
+
+		$is_web_url = preg_match( '~^https?://~i', $url ) && filter_var( $url, FILTER_VALIDATE_URL );
+		$is_email   = 'contact' === $key && 0 === stripos( $url, 'mailto:' ) && is_email( substr( $url, 7 ) );
+		if ( '' === $label || ( ! $is_web_url && ! $is_email ) ) {
+			unset( $settings['links'][ $key ] );
+			continue;
+		}
+
+		$settings['links'][ $key ] = array(
+			'label' => $label,
+			'url'   => $url,
+		);
+	}
+
+	$image_directory = __DIR__ . '/assets/images/';
+	foreach ( $settings['images'] as $key => $filename ) {
+		$filename = trim( $filename );
+		$path     = $image_directory . $filename;
+		if ( ! preg_match( '/^[a-z0-9][a-z0-9._-]*\.(?:png|jpe?g|gif|webp|avif)$/iD', $filename )
+			|| realpath( $path ) !== $path
+			|| ! is_readable( $path )
+			|| ! is_file( $path ) ) {
+			unset( $settings['images'][ $key ] );
+			continue;
+		}
+
+		$mime = wp_get_image_mime( $path );
+		if ( ! $mime || wp_check_filetype( $filename )['type'] !== $mime ) {
+			unset( $settings['images'][ $key ] );
+			continue;
+		}
+
+		$settings['images'][ $key ] = plugin_dir_url( __FILE__ ) . 'assets/images/' . rawurlencode( $filename );
+	}
+
+	return $settings;
+}
+
+/**
+ * 現在の利用者が問い合わせ導線を利用できるか確認する。
+ *
+ * @return bool サイトの運用担当者に該当するか。
+ */
+function can_view_support(): bool {
+	return is_user_logged_in() && current_user_can( 'edit_others_posts' );
+}
+
+/**
+ * サイト管理画面で指定した問い合わせ導線を表示できるか確認する。
+ *
+ * @param string $surface 共通設定の表示フラグ名.
+ * @return bool 問い合わせ導線を表示できるか。
+ */
+function should_display_support( string $surface ): bool {
+	if ( ! is_blog_admin() || ! can_view_support() ) {
+		return false;
+	}
+
+	$settings = get_support_settings();
+	return true === ( $settings['visibility'][ $surface ] ?? false );
+}
+
 add_action(
 	'init',
 	static function (): void {
