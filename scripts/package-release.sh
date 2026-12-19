@@ -15,12 +15,20 @@ fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/$slug"
-cp "$slug.php" LICENSE "$stage/$slug/"
-cp -R config "$stage/$slug/"
-mkdir "$stage/$slug/assets"
+cp "$slug.php" uninstall.php LICENSE README.md CHANGELOG.md "$stage/$slug/"
+mkdir "$stage/$slug/config" "$stage/$slug/assets"
+cp config/support.php "$stage/$slug/config/"
 cp assets/site-info.js "$stage/$slug/assets/"
 if [[ -d assets/images ]]; then
-    cp -R assets/images "$stage/$slug/assets/"
+    mkdir "$stage/$slug/assets/images"
+    shopt -s nocasematch
+    for image in assets/images/*; do
+        filename=${image##*/}
+        if [[ -f "$image" && ! -L "$image" && "$filename" =~ ^[a-z0-9][a-z0-9._-]*\.(png|jpe?g|gif|webp|avif)$ ]]; then
+            cp "$image" "$stage/$slug/assets/images/"
+        fi
+    done
+    shopt -u nocasematch
 fi
 bash scripts/build-runtime.sh "$stage/$slug"
 

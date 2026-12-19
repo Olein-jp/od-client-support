@@ -2,6 +2,7 @@
 <ruleset name="OD Client Support">
 	<file>od-client-support.php</file>
 	<file>config/support.php</file>
+	<file>uninstall.php</file>
 	<rule ref="WordPress"/>
 	<rule ref="WordPress.WP.I18n">
 		<properties>

@@ -33,9 +33,10 @@ npm run env:stop
 
 ## 版管理と配布
 
-- 現在の `0.0.0` は足場整備時の版。初回運用版の候補は `1.0.0`。ライセンスは更新ライブラリと揃えて GPL-2.0-or-later を採用する。
+- 初回運用版の候補は `1.0.0`。公開済みの旧版がないため、更新処理の隔離検証には Issue #6 時点の `0.0.0` を使う。ライセンスは更新ライブラリと揃えて GPL-2.0-or-later を採用する。
 - 更新ライブラリの採用版は Composer のロックで固定する。PHP-Scoper で更新ライブラリと Parsedown をプラグイン固有の名前空間に変換し、生成物を `vendor-scoped/` に置く。
-- ローカルでは `bash scripts/package-release.sh 0.0.0` で `dist/od-client-support.zip` を生成できる。ZIP の中身は `od-client-support/` 以下にメイン PHP、共通設定、診断操作用 JavaScript、同梱画像（提供時）、ライセンス、実行時依存を含む。機能のファイルを追加したら、梱包スクリプトの同梱対象と配布 ZIP を確認する。
+- ローカルでは `bash scripts/package-release.sh 1.0.0` で `dist/od-client-support.zip` を生成できる。ZIP の中身は `od-client-support/` 以下にメイン PHP、削除処理、共通設定、診断操作用 JavaScript、同梱画像（提供時）、README、変更履歴、ライセンス、実行時依存を含む。機能のファイルを追加したら、梱包スクリプトの同梱対象と配布 ZIP を確認する。
+- 更新ライブラリを変更したら、削除時に消去するプラグイン単位のキャッシュキーを `uninstall.php` と照合する。
 - [必須検証](testing.md) と公開承認を完了した版は、プラグインヘッダーと同じ `x.y.z` のタグを GitHub へ push する。`v` 接頭辞は付けない。GitHub Actions が PHP と ZIP を検査し、そのタグの GitHub Release に `od-client-support.zip` を添付して公開する。
 - WordPress は GitHub の最新の公開 Release を取得し、より新しい版があれば「ダッシュボード → 更新」とプラグイン一覧に表示する。初回の手動インストールにも同じ ZIP を使う。配布後は検証用サイトで更新通知、取得、更新後の動作を確認する。
 
