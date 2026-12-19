@@ -167,6 +167,31 @@ function render_support_dashboard_widget( array $settings ): void {
 
 add_action( 'wp_dashboard_setup', __NAMESPACE__ . '\register_support_dashboard_widget' );
 
+/**
+ * サイト管理画面の既存フッターに相談案内を追記する。
+ *
+ * @param string $text 既存のフッター HTML.
+ * @return string 相談案内を反映したフッター HTML.
+ */
+function append_support_footer( string $text ): string {
+	if ( str_contains( $text, 'id="od-client-support-footer"' ) || ! should_display_support( 'footer' ) ) {
+		return $text;
+	}
+
+	$settings = get_support_settings();
+	$name     = $settings['provider']['name'] ?? '';
+	$message  = $settings['copy']['footer_message'] ?? '';
+	$url      = esc_url( $settings['links']['contact']['url'] ?? '', array( 'http', 'https', 'mailto' ) );
+	if ( '' === $name || '' === $message || '' === $url ) {
+		return $text;
+	}
+
+	$link = sprintf( '<a href="%s">%s</a>', $url, esc_html( $name ) );
+	return $text . ' <span id="od-client-support-footer">' . sprintf( esc_html( $message ), $link ) . '</span>';
+}
+
+add_filter( 'admin_footer_text', __NAMESPACE__ . '\append_support_footer', 20 );
+
 add_action(
 	'init',
 	static function (): void {
