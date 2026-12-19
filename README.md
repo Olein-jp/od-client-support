@@ -30,7 +30,7 @@ npm run env:start
 composer run lint:php
 composer run lint
 node --check assets/site-info.js
-bash scripts/package-release.sh 1.0.0
+bash scripts/package-release.sh 1.0.1
 npm run env:stop
 ```
 
