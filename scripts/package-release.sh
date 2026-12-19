@@ -17,8 +17,9 @@ trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/$slug"
 cp "$slug.php" LICENSE "$stage/$slug/"
 cp -R config "$stage/$slug/"
+mkdir "$stage/$slug/assets"
+cp assets/site-info.js "$stage/$slug/assets/"
 if [[ -d assets/images ]]; then
-    mkdir "$stage/$slug/assets"
     cp -R assets/images "$stage/$slug/assets/"
 fi
 bash scripts/build-runtime.sh "$stage/$slug"

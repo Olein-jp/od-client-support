@@ -48,7 +48,7 @@ mu-plugin、強制有効化・無効化禁止、サイドメニュー、設定�
 | 最低 PHP 版・実運用 PHP 版、WordPress 7.2 の具体的なパッチ | 開発環境とプラグインの最低 PHP は、既存の OD Admin Manual に合わせて 8.3。WordPress は公式配布の 7.2。対象サイトの実運用 PHP 版は配布前に照合 |
 | 連絡先メール、ロゴ・担当者画像、任意の装飾 | 確認済み連絡先と利用許可を得た素材を使う。提供までは該当表示を省く |
 | 内部識別子 | ウィジェット ID は `od_client_support` に確定。WordPress が利用者ごとの表示・配置を保持できるよう固定する。AJAX アクションと nonce アクションは、診断用の名前として `od_client_support_get_site_info` に統一する |
-| 診断整形と Clipboard API の操作段階 | WordPress 7.2 の情報タブと同じ `WP_Debug_Data::format( …, 'debug' )` を採用し、private 項目の除外を実測した。Core の WordPress.org 到達性プローブは外部通信を伴うため、短絡して出力項目から省く。コピー操作は HTTPS の Chrome と Safari で確認し、必要なら取得とコピーを二段階にする |
+| 診断整形と Clipboard API の操作段階 | WordPress 7.2 の情報タブと同じ `WP_Debug_Data::format( …, 'debug' )` を採用し、private 項目の除外を実測した。Core の WordPress.org 到達性プローブは外部通信を伴うため、短絡して出力項目から省く。取得後に内容を確認し、コピーのクリックで Clipboard API を呼べるよう二段階にする。HTTPS の Chrome と Safari でコピーを、非 HTTPS の Chrome で手動コピーへの切り替えを実測した |
 | 初回版とライセンス | 起動部の版は `0.0.0`、初回運用版の候補は `1.0.0`。ライセンスは採用した更新ライブラリと揃えて `GPL-2.0-or-later` |
 | リポジトリの可視性、ライブラリ版、配布手順 | `Olein-jp/od-client-support` は公開リポジトリ。更新ライブラリは Composer のロックで固定し、配布方法は [保守・配布計画](maintenance.md) に記載。実際の公開 Release を使う更新は配布前に確認 |
 | マルチサイト保証 | ネットワーク管理画面で非表示・fatal なしを確認。一般のマルチサイト対応を保証する範囲は別途決定し README に明記 |

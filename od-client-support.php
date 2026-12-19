@@ -107,6 +107,38 @@ function should_display_support( string $surface ): bool {
 }
 
 /**
+ * サイトダッシュボードで診断の操作を提供できるか確認する。
+ *
+ * @return bool 診断の操作を表示できるか。
+ */
+function should_display_site_info(): bool {
+	return 'dashboard' === get_current_screen()?->id
+		&& should_display_support( 'dashboard' )
+		&& current_user_can( 'view_site_health_checks' );
+}
+
+/**
+ * 診断を利用できるダッシュボードで操作用スクリプトを読み込む。
+ *
+ * @param string $hook_suffix 管理画面のフック名.
+ */
+function enqueue_site_info_script( string $hook_suffix ): void {
+	if ( 'index.php' !== $hook_suffix || ! should_display_site_info() ) {
+		return;
+	}
+
+	wp_enqueue_script(
+		'od-client-support-site-info',
+		plugins_url( 'assets/site-info.js', __FILE__ ),
+		array(),
+		(string) filemtime( __DIR__ . '/assets/site-info.js' ),
+		true
+	);
+}
+
+add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\enqueue_site_info_script' );
+
+/**
  * サイトダッシュボードに相談窓口を登録する。
  */
 function register_support_dashboard_widget(): void {
@@ -165,9 +197,42 @@ function render_support_dashboard_widget( array $settings ): void {
 		<p><a class="button button-primary" href="<?php echo esc_url( $contact['url'], array( 'http', 'https', 'mailto' ) ); ?>"><?php echo esc_html( $contact['label'] ); ?></a></p>
 		<?php
 	}
+
+	if ( should_display_site_info() ) {
+		render_site_info_controls( $settings['copy'] );
+	}
 }
 
 add_action( 'wp_dashboard_setup', __NAMESPACE__ . '\register_support_dashboard_widget' );
+
+/**
+ * 診断の取得・確認・コピーの操作を表示する。
+ *
+ * @param array $copy 共通設定の文言.
+ */
+function render_site_info_controls( array $copy ): void {
+	?>
+	<div id="od-client-support-site-info"
+		data-endpoint="<?php echo esc_url( admin_url( 'admin-ajax.php', 'relative' ) ); ?>"
+		data-action="<?php echo esc_attr( SITE_INFO_ACTION ); ?>"
+		data-nonce="<?php echo esc_attr( wp_create_nonce( SITE_INFO_ACTION ) ); ?>"
+		data-loading="<?php echo esc_attr( $copy['diagnostics_loading'] ); ?>"
+		data-ready="<?php echo esc_attr( $copy['diagnostics_ready'] ); ?>"
+		data-fetch-error="<?php echo esc_attr( $copy['diagnostics_fetch_error'] ); ?>"
+		data-copied="<?php echo esc_attr( $copy['diagnostics_copied'] ); ?>"
+		data-copy-error="<?php echo esc_attr( $copy['diagnostics_copy_error'] ); ?>">
+		<p><?php echo esc_html( $copy['diagnostics'] ); ?></p>
+		<p><button type="button" class="button" data-site-info-fetch><?php echo esc_html( $copy['diagnostics_fetch'] ); ?></button></p>
+		<div data-site-info-result hidden>
+			<p><label for="od-client-support-site-info-text"><?php echo esc_html( $copy['diagnostics_label'] ); ?></label>
+				<textarea id="od-client-support-site-info-text" class="large-text code" rows="8" readonly></textarea></p>
+			<p><button type="button" class="button" data-site-info-copy><?php echo esc_html( $copy['diagnostics_copy'] ); ?></button>
+				<button type="button" class="button" data-site-info-select><?php echo esc_html( $copy['diagnostics_select'] ); ?></button></p>
+		</div>
+		<p role="status"></p>
+	</div>
+	<?php
+}
 
 /**
  * サイト管理画面の既存フッターに相談案内を追記する。
