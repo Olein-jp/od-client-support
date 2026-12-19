@@ -192,6 +192,56 @@ function append_support_footer( string $text ): string {
 
 add_filter( 'admin_footer_text', __NAMESPACE__ . '\append_support_footer', 20 );
 
+/**
+ * サイト管理画面の管理バーにサポートメニューを登録する。
+ *
+ * @param \WP_Admin_Bar $admin_bar 管理バー.
+ */
+function register_support_admin_bar_menu( \WP_Admin_Bar $admin_bar ): void {
+	if ( ! should_display_support( 'admin_bar' ) || ! is_admin_bar_showing() ) {
+		return;
+	}
+
+	$settings = get_support_settings();
+	$parent   = 'od-client-support';
+	$contact  = esc_url( $settings['links']['contact']['url'] ?? '', array( 'http', 'https', 'mailto' ) );
+	$urls     = array( '', $contact );
+	$children = array();
+
+	foreach ( $settings['links'] as $key => $link ) {
+		$url = esc_url( $link['url'], array( 'http', 'https' ) );
+		if ( in_array( $url, $urls, true ) ) {
+			continue;
+		}
+
+		$children[] = array(
+			'id'     => $parent . '-' . $key,
+			'parent' => $parent,
+			'title'  => esc_html( $link['label'] ),
+			'href'   => $url,
+		);
+		$urls[]     = $url;
+	}
+
+	if ( '' === $contact && empty( $children ) ) {
+		return;
+	}
+
+	$admin_bar->add_node(
+		array(
+			'id'    => $parent,
+			'title' => esc_html( $settings['copy']['admin_bar_title'] ?? __( 'サポート', 'od-client-support' ) ),
+			'href'  => $contact,
+		)
+	);
+
+	foreach ( $children as $child ) {
+		$admin_bar->add_node( $child );
+	}
+}
+
+add_action( 'admin_bar_menu', __NAMESPACE__ . '\register_support_admin_bar_menu' );
+
 add_action(
 	'init',
 	static function (): void {
