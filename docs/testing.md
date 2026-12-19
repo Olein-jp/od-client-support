@@ -139,3 +139,11 @@
 候補の PHP ログには、隔離環境で外部通信を遮断した際の Core 更新チェック警告と、意図して発生させた GitHub 通信失敗の記録があった。対象サイトの実運用 PHP 版は確認できず BLOCKED。公開判断はこの照合と T-020 の完了を待つ。
 
 `composer validate --strict`、`composer run lint:php`、`composer run lint`、`node --check assets/site-info.js`、`bash scripts/package-release.sh 1.0.0`、`unzip -tq dist/od-client-support.zip`、`git diff --check` は終了コード 0。隔離検証の記録は `/tmp/odcs-issue7.R00tvi/` の `final.log`、`network.log`、`diagnostics-counters.json`、`php.log` に保存した。
+
+### イシュー #7 の公開後確認
+
+2026-12-19、対象サイトの実運用 PHP は利用者から 8.3 系との申告を受け、プラグインの最低要件（PHP 8.3）との照合を完了した。実運用のパッチ番号は未提示。利用者の指示に沿って、[公開 Release](https://github.com/Olein-jp/od-client-support/releases/tag/1.0.0) を配布先としてローカル環境で実更新を検証した。
+
+- [配布ワークフロー](https://github.com/Olein-jp/od-client-support/actions/runs/50470055040) は成功。タグ `1.0.0` が指すコミットは `4ac58ccbd23f5a879b5ffa519e0e257303134924`。Release と配布 ZIP 内の PHP ヘッダーはいずれも `1.0.0`。ZIP の SHA-256 は `f9bf233f9b5f87cde2bc116c344c26cabeffd3a428770ddc694ffcb540a17189` で、GitHub が返したダイジェストと一致した。
+- T-020 は PASS。隔離した WordPress 7.2・PHP 8.3.38 のシングルサイトで、`0.0.0` に更新通知が届き、WordPress の更新処理が GitHub の公開 ZIP をダウンロードして `1.0.0` を適用した。インストールされたファイルは公開 ZIP と一致した。
+- 更新後の3導線と診断 UI・JS を確認し、認証済み POST で合成の公開対照値が返り、非公開値が除外されることを確認した。ウィジェットの表示・折りたたみ・配置設定は更新前後で一致した。実更新の結果は `/tmp/odcs-live-update.GZFC7R/live-update.log` に保存した。
