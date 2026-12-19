@@ -206,7 +206,7 @@ function render_support_dashboard_widget( array $settings ): void {
 add_action( 'wp_dashboard_setup', __NAMESPACE__ . '\register_support_dashboard_widget' );
 
 /**
- * 診断の取得・確認・コピーの操作を表示する。
+ * 診断のコピー操作を表示する。
  *
  * @param array $copy 共通設定の文言.
  */
@@ -217,18 +217,12 @@ function render_site_info_controls( array $copy ): void {
 		data-action="<?php echo esc_attr( SITE_INFO_ACTION ); ?>"
 		data-nonce="<?php echo esc_attr( wp_create_nonce( SITE_INFO_ACTION ) ); ?>"
 		data-loading="<?php echo esc_attr( $copy['diagnostics_loading'] ); ?>"
-		data-ready="<?php echo esc_attr( $copy['diagnostics_ready'] ); ?>"
 		data-fetch-error="<?php echo esc_attr( $copy['diagnostics_fetch_error'] ); ?>"
 		data-copied="<?php echo esc_attr( $copy['diagnostics_copied'] ); ?>"
-		data-copy-error="<?php echo esc_attr( $copy['diagnostics_copy_error'] ); ?>">
+		data-copy-error="<?php echo esc_attr( $copy['diagnostics_copy_error'] ); ?>"
+		data-copy-unavailable="<?php echo esc_attr( $copy['diagnostics_copy_unavailable'] ); ?>">
 		<p><?php echo esc_html( $copy['diagnostics'] ); ?></p>
-		<p><button type="button" class="button" data-site-info-fetch><?php echo esc_html( $copy['diagnostics_fetch'] ); ?></button></p>
-		<div data-site-info-result hidden>
-			<p><label for="od-client-support-site-info-text"><?php echo esc_html( $copy['diagnostics_label'] ); ?></label>
-				<textarea id="od-client-support-site-info-text" class="large-text code" rows="8" readonly></textarea></p>
-			<p><button type="button" class="button" data-site-info-copy><?php echo esc_html( $copy['diagnostics_copy'] ); ?></button>
-				<button type="button" class="button" data-site-info-select><?php echo esc_html( $copy['diagnostics_select'] ); ?></button></p>
-		</div>
+		<p><button type="button" class="button" data-site-info-copy><?php echo esc_html( $copy['diagnostics_copy'] ); ?></button></p>
 		<p role="status"></p>
 	</div>
 	<?php
