@@ -19,6 +19,8 @@ declare( strict_types=1 );
 namespace OleinDesign\ClientSupport;
 
 use OleinDesign\ClientSupport\Vendor\Inc2734\WP_GitHub_Plugin_Updater\Bootstrap;
+use WP_Debug_Data;
+use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -241,6 +243,125 @@ function register_support_admin_bar_menu( \WP_Admin_Bar $admin_bar ): void {
 }
 
 add_action( 'admin_bar_menu', __NAMESPACE__ . '\register_support_admin_bar_menu' );
+
+const SITE_INFO_ACTION = 'od_client_support_get_site_info';
+
+/**
+ * 診断用 AJAX リクエストで標準の更新チェックを省く。
+ */
+function skip_site_info_update_checks(): void {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- 固定値と比較し、収集前にハンドラーで nonce を検証する。
+	if ( ! wp_doing_ajax() || SITE_INFO_ACTION !== ( $_REQUEST['action'] ?? '' ) ) {
+		return;
+	}
+
+	remove_action( 'admin_init', '_maybe_update_core' );
+	remove_action( 'admin_init', '_maybe_update_plugins' );
+	remove_action( 'admin_init', '_maybe_update_themes' );
+}
+
+add_action( 'admin_init', __NAMESPACE__ . '\skip_site_info_update_checks', 0 );
+
+/**
+ * 収集中の WordPress HTTP API による通信を止める。
+ *
+ * @param mixed  $response 先行フィルターの応答.
+ * @param array  $args HTTP リクエスト引数.
+ * @param string $url リクエスト先.
+ * @return array|WP_Error 通信を行わずに返す応答。
+ */
+function block_site_info_http( $response, array $args, string $url ): array|WP_Error {
+	if ( 'https://wordpress.org' === $url ) {
+		// Core の失敗時の名前解決も避ける。整形前に到達性の項目を除外する.
+		return array();
+	}
+
+	return new WP_Error( 'od_client_support_offline', __( '診断の収集中は外部通信を行いません。', 'od-client-support' ) );
+}
+
+/**
+ * 認証済み AJAX POST にサイトヘルスの共有用テキストを返す。
+ */
+function send_site_info(): void {
+	nocache_headers();
+
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- 固定の HTTP メソッド名との完全一致のみを判定する。
+	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		header( 'Allow: POST' );
+		wp_send_json_error( __( 'サイト情報の取得には POST が必要です。', 'od-client-support' ), 405 );
+	}
+
+	if ( ! current_user_can( 'view_site_health_checks' )
+		|| ! isset( $_POST['_ajax_nonce'] )
+		|| ! is_string( $_POST['_ajax_nonce'] )
+		|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_ajax_nonce'] ) ), SITE_INFO_ACTION ) ) {
+		wp_send_json_error( __( 'サイト情報を取得する権限がありません。', 'od-client-support' ), 403 );
+	}
+
+	try {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-debug-data.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
+
+		$http_filter = __NAMESPACE__ . '\block_site_info_http';
+		add_filter( 'pre_http_request', $http_filter, PHP_INT_MAX, 3 );
+		try {
+			$info = WP_Debug_Data::debug_data();
+		} finally {
+			remove_filter( 'pre_http_request', $http_filter, PHP_INT_MAX );
+		}
+
+		unset( $info['wp-core']['fields']['dotorg_communication'] );
+		$text = format_site_info( $info );
+	} catch ( \Throwable $error ) {
+		wp_send_json_error( __( 'サイト情報を取得できませんでした。', 'od-client-support' ), 500 );
+	}
+
+	wp_send_json_success( $text );
+}
+
+add_action( 'wp_ajax_' . SITE_INFO_ACTION, __NAMESPACE__ . '\send_site_info' );
+
+/**
+ * Core の共有形式で整形し、既知の認証情報を除く。
+ *
+ * @param array $info Core が収集した診断情報.
+ * @return string 共有用の診断テキスト。
+ */
+function format_site_info( array $info ): string {
+	$credential_constants = array(
+		'DB_PASSWORD',
+		'AUTH_KEY',
+		'SECURE_AUTH_KEY',
+		'LOGGED_IN_KEY',
+		'NONCE_KEY',
+		'AUTH_SALT',
+		'SECURE_AUTH_SALT',
+		'LOGGED_IN_SALT',
+		'NONCE_SALT',
+		'FTP_PASS',
+	);
+	$redactions           = array();
+	foreach ( $credential_constants as $name ) {
+		if ( defined( $name ) && is_string( constant( $name ) ) && '' !== constant( $name ) ) {
+			$redactions[ constant( $name ) ] = '[redacted]';
+		}
+	}
+
+	foreach ( $info as $section => $details ) {
+		if ( ! empty( $details['private'] ) ) {
+			unset( $info[ $section ] );
+			continue;
+		}
+
+		foreach ( $details['fields'] ?? array() as $key => $field ) {
+			if ( ! empty( $field['private'] ) || in_array( strtoupper( (string) $key ), $credential_constants, true ) ) {
+				unset( $info[ $section ]['fields'][ $key ] );
+			}
+		}
+	}
+
+	return strtr( WP_Debug_Data::format( $info, 'debug' ), $redactions );
+}
 
 add_action(
 	'init',

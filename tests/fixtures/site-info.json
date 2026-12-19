@@ -1,0 +1,39 @@
+{
+  "od-client-support-test": {
+    "label": "公開の対照セクション",
+    "show_count": true,
+    "fields": {
+      "public_control": {
+        "label": "公開の対照項目",
+        "value": "表示用の対照値",
+        "debug": "odcs-public-control <b>& 日本語"
+      },
+      "private_field": {
+        "label": "非公開フィールド",
+        "value": "odcs-private-display",
+        "debug": "odcs-private-debug",
+        "private": true
+      },
+      "DB_PASSWORD": {
+        "label": "合成パスワード",
+        "value": "odcs-unmarked-password"
+      },
+      "mixed_value": {
+        "label": "共有値と合成の認証情報",
+        "value": {
+          "example": "odcs-public-prefix odcs-synthetic-ftp-password"
+        }
+      }
+    }
+  },
+  "odcs-private-section": {
+    "label": "非公開セクション",
+    "private": true,
+    "fields": {
+      "field": {
+        "label": "非公開セクションの値",
+        "value": "odcs-private-section-value"
+      }
+    }
+  }
+}
