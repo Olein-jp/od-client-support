@@ -20,12 +20,16 @@ return array(
 	),
 	'copy'       => array(
 		'dashboard_title'              => __( 'ホームページのご相談・サポート', 'od-client-support' ),
+		'tagline'                      => __( 'お気軽にご相談ください', 'od-client-support' ),
+		'topics_heading'               => __( 'よくあるご相談内容', 'od-client-support' ),
 		/* translators: %s: 事業者名。 */
 		'footer_message'               => __( 'ホームページのご相談は %s まで。', 'od-client-support' ),
 		'admin_bar_title'              => __( 'サポート', 'od-client-support' ),
 		'fees'                         => __( '保守契約がなくてもご相談いただけます。有償作業が必要な場合は事前にご案内します。', 'od-client-support' ),
-		'diagnostics'                  => __( '必要に応じて、コピーしたサイト情報をメールや問い合わせフォームに貼り付けてください。', 'od-client-support' ),
+		'diagnostics_heading'          => __( 'サイト情報の共有（任意）', 'od-client-support' ),
+		'diagnostics'                  => __( 'サイトの状況をいち早く伝えたい場合は、下のボタンでサイト情報をコピーし、お問い合わせ内容に添えてお送りください。', 'od-client-support' ),
 		'diagnostics_copy'             => __( 'サイト情報をクリップボードにコピーする', 'od-client-support' ),
+		'diagnostics_note'             => __( '「ツール > サイトヘルス」から取得できる情報のみをコピーしています。個人情報は一切含みません。', 'od-client-support' ),
 		'diagnostics_loading'          => __( 'サイト情報を取得しています。', 'od-client-support' ),
 		'diagnostics_fetch_error'      => __( 'サイト情報を取得できませんでした。もう一度お試しください。', 'od-client-support' ),
 		'diagnostics_copied'           => __( 'サイト情報をコピーしました。', 'od-client-support' ),

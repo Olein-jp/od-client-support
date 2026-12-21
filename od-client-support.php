@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OD Client Support
  * Description: オレインデザインが納品したサイト向けのサポートプラグイン。
- * Version: 1.0.1
+ * Version: 1.1.0
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Koji Kuno
@@ -170,13 +170,13 @@ function register_support_dashboard_widget(): void {
 		},
 		null,
 		null,
-		'normal',
+		'side',
 		$default_order ? 'high' : 'core'
 	);
 
 	if ( $default_order ) {
-		// 優先度が同じウィジェットの順序を保ちながら、サポートを先頭に置く.
-		$boxes = &$wp_meta_boxes['dashboard']['normal']['high'];
+		// 優先度が同じウィジェットの順序を保ちながら、2列目の先頭に置く.
+		$boxes = &$wp_meta_boxes['dashboard']['side']['high'];
 		$boxes = array( 'od_client_support' => $boxes['od_client_support'] ) + $boxes;
 	}
 }
@@ -188,12 +188,19 @@ function register_support_dashboard_widget(): void {
  */
 function render_support_dashboard_widget( array $settings ): void {
 	$provider     = $settings['provider'];
+	$copy         = $settings['copy'];
 	$images       = $settings['images'];
 	$details      = array(
-		'hours'         => __( '受付時間', 'od-client-support' ),
-		'response_time' => __( '返信目安', 'od-client-support' ),
+		'hours'         => array(
+			'label' => __( '受付時間', 'od-client-support' ),
+			'icon'  => 'dashicons-clock',
+		),
+		'response_time' => array(
+			'label' => __( '返信目安', 'od-client-support' ),
+			'icon'  => 'dashicons-email-alt',
+		),
 	);
-	$has_identity = isset( $images['logo'] ) || isset( $provider['name'] ) || isset( $provider['contact'] );
+	$has_identity = isset( $images['logo'] ) || isset( $provider['name'] ) || isset( $provider['contact'] ) || isset( $copy['tagline'] );
 	?>
 	<div class="od-client-support-card">
 		<?php if ( $has_identity || isset( $images['portrait'] ) ) : ?>
@@ -204,13 +211,20 @@ function render_support_dashboard_widget( array $settings ): void {
 				<?php if ( $has_identity ) : ?>
 					<div class="od-client-support-provider">
 						<?php if ( isset( $images['logo'] ) ) : ?>
-							<img class="od-client-support-logo" src="<?php echo esc_url( $images['logo'] ); ?>" alt="<?php echo isset( $provider['name'] ) ? '' : esc_attr__( 'オレインデザイン', 'od-client-support' ); ?>" width="160">
-						<?php endif; ?>
-						<?php if ( isset( $provider['name'] ) ) : ?>
-							<p><strong><?php echo esc_html( $provider['name'] ); ?></strong></p>
+							<img class="od-client-support-logo" src="<?php echo esc_url( $images['logo'] ); ?>" alt="<?php echo esc_attr( $provider['name'] ?? __( 'オレインデザイン', 'od-client-support' ) ); ?>" width="144">
+						<?php elseif ( isset( $provider['name'] ) ) : ?>
+							<p class="od-client-support-provider-name"><?php echo esc_html( $provider['name'] ); ?></p>
 						<?php endif; ?>
 						<?php if ( isset( $provider['contact'] ) ) : ?>
-							<p><?php echo esc_html( $provider['contact'] ); ?></p>
+							<p class="od-client-support-contact-name">
+								<?php
+								/* translators: %s: 担当者名。 */
+								echo esc_html( sprintf( __( '担当：%s', 'od-client-support' ), $provider['contact'] ) );
+								?>
+							</p>
+						<?php endif; ?>
+						<?php if ( isset( $copy['tagline'] ) ) : ?>
+							<p class="od-client-support-tagline"><?php echo esc_html( $copy['tagline'] ); ?></p>
 						<?php endif; ?>
 					</div>
 				<?php endif; ?>
@@ -219,34 +233,48 @@ function render_support_dashboard_widget( array $settings ): void {
 
 		<?php if ( array_intersect_key( $provider, $details ) ) : ?>
 			<dl class="od-client-support-details">
-				<?php foreach ( $details as $key => $label ) : ?>
+				<?php foreach ( $details as $key => $detail ) : ?>
 					<?php if ( isset( $provider[ $key ] ) ) : ?>
-						<dt><?php echo esc_html( $label ); ?></dt>
-						<dd><?php echo esc_html( $provider[ $key ] ); ?></dd>
+						<div class="od-client-support-detail-row">
+							<dt class="od-client-support-detail-term">
+								<span class="dashicons <?php echo esc_attr( $detail['icon'] ); ?>" aria-hidden="true"></span>
+								<span class="screen-reader-text"><?php echo esc_html( $detail['label'] ); ?></span>
+							</dt>
+							<dd class="od-client-support-detail-desc"><?php echo esc_html( $provider[ $key ] ); ?></dd>
+						</div>
 					<?php endif; ?>
 				<?php endforeach; ?>
 			</dl>
 		<?php endif; ?>
 
 		<?php if ( ! empty( $settings['topics'] ) ) : ?>
-			<ul class="od-client-support-topics" role="list" aria-label="<?php esc_attr_e( '相談例', 'od-client-support' ); ?>">
+			<?php if ( isset( $copy['topics_heading'] ) ) : ?>
+				<p class="od-client-support-section-label" id="od-client-support-topics-heading"><?php echo esc_html( $copy['topics_heading'] ); ?></p>
+			<?php endif; ?>
+			<ul class="od-client-support-topics" role="list"<?php echo isset( $copy['topics_heading'] ) ? ' aria-labelledby="od-client-support-topics-heading"' : ' aria-label="' . esc_attr__( '相談例', 'od-client-support' ) . '"'; ?>>
 				<?php foreach ( $settings['topics'] as $topic ) : ?>
-					<li><?php echo esc_html( $topic ); ?></li>
+					<li>
+						<span class="dashicons dashicons-yes" aria-hidden="true"></span>
+						<span><?php echo esc_html( $topic ); ?></span>
+					</li>
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
 
 		<?php if ( isset( $settings['links']['contact'] ) ) : ?>
 			<?php $contact = $settings['links']['contact']; ?>
-			<a class="button button-primary" href="<?php echo esc_url( $contact['url'], array( 'http', 'https', 'mailto' ) ); ?>"><?php echo esc_html( $contact['label'] ); ?></a>
+			<a class="button button-primary od-client-support-cta" href="<?php echo esc_url( $contact['url'], array( 'http', 'https', 'mailto' ) ); ?>">
+				<span class="dashicons dashicons-email" aria-hidden="true"></span>
+				<span><?php echo esc_html( $contact['label'] ); ?></span>
+			</a>
 		<?php endif; ?>
-		<?php if ( isset( $settings['copy']['fees'] ) ) : ?>
-			<p><?php echo esc_html( $settings['copy']['fees'] ); ?></p>
+		<?php if ( isset( $copy['fees'] ) ) : ?>
+			<p class="od-client-support-fees"><?php echo esc_html( $copy['fees'] ); ?></p>
 		<?php endif; ?>
 
 		<?php
 		if ( should_display_site_info() ) {
-			render_site_info_controls( $settings['copy'] );
+			render_site_info_controls( $copy );
 		}
 		?>
 	</div>
@@ -262,18 +290,29 @@ add_action( 'wp_dashboard_setup', __NAMESPACE__ . '\register_support_dashboard_w
  */
 function render_site_info_controls( array $copy ): void {
 	?>
-	<div id="od-client-support-site-info"
-		data-endpoint="<?php echo esc_url( admin_url( 'admin-ajax.php', 'relative' ) ); ?>"
-		data-action="<?php echo esc_attr( SITE_INFO_ACTION ); ?>"
-		data-nonce="<?php echo esc_attr( wp_create_nonce( SITE_INFO_ACTION ) ); ?>"
-		data-loading="<?php echo esc_attr( $copy['diagnostics_loading'] ); ?>"
-		data-fetch-error="<?php echo esc_attr( $copy['diagnostics_fetch_error'] ); ?>"
-		data-copied="<?php echo esc_attr( $copy['diagnostics_copied'] ); ?>"
-		data-copy-error="<?php echo esc_attr( $copy['diagnostics_copy_error'] ); ?>"
-		data-copy-unavailable="<?php echo esc_attr( $copy['diagnostics_copy_unavailable'] ); ?>">
-		<p><?php echo esc_html( $copy['diagnostics'] ); ?></p>
-		<p><button type="button" class="button" data-site-info-copy><?php echo esc_html( $copy['diagnostics_copy'] ); ?></button></p>
-		<p role="status"></p>
+	<div class="od-client-support-site-info-wrap">
+		<div id="od-client-support-site-info"
+			data-endpoint="<?php echo esc_url( admin_url( 'admin-ajax.php', 'relative' ) ); ?>"
+			data-action="<?php echo esc_attr( SITE_INFO_ACTION ); ?>"
+			data-nonce="<?php echo esc_attr( wp_create_nonce( SITE_INFO_ACTION ) ); ?>"
+			data-loading="<?php echo esc_attr( $copy['diagnostics_loading'] ); ?>"
+			data-fetch-error="<?php echo esc_attr( $copy['diagnostics_fetch_error'] ); ?>"
+			data-copied="<?php echo esc_attr( $copy['diagnostics_copied'] ); ?>"
+			data-copy-error="<?php echo esc_attr( $copy['diagnostics_copy_error'] ); ?>"
+			data-copy-unavailable="<?php echo esc_attr( $copy['diagnostics_copy_unavailable'] ); ?>">
+			<?php if ( isset( $copy['diagnostics_heading'] ) ) : ?>
+				<p class="od-client-support-diag-heading">
+					<span class="dashicons dashicons-admin-page" aria-hidden="true"></span>
+					<span><?php echo esc_html( $copy['diagnostics_heading'] ); ?></span>
+				</p>
+			<?php endif; ?>
+			<p class="od-client-support-diag-desc"><?php echo esc_html( $copy['diagnostics'] ); ?></p>
+			<p class="od-client-support-diag-actions"><button type="button" class="button" data-site-info-copy><?php echo esc_html( $copy['diagnostics_copy'] ); ?></button></p>
+			<p class="od-client-support-diag-status" role="status"></p>
+			<?php if ( isset( $copy['diagnostics_note'] ) ) : ?>
+				<p class="od-client-support-diag-note"><?php echo esc_html( $copy['diagnostics_note'] ); ?></p>
+			<?php endif; ?>
+		</div>
 	</div>
 	<?php
 }
