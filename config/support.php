@@ -56,8 +56,8 @@ return array(
 	),
 	'images'     => array(
 		// 利用許可を得て assets/images/ に同梱した画像のファイル名を設定する.
-		'logo'     => '',
-		'portrait' => '',
+		'logo'     => 'olein-design-logo.png',
+		'portrait' => 'olein-design-photo.jpg',
 	),
 	'visibility' => array(
 		'dashboard' => true,

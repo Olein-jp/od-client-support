@@ -118,12 +118,23 @@ function should_display_site_info(): bool {
 }
 
 /**
- * 診断を利用できるダッシュボードで操作用スクリプトを読み込む。
+ * サイトダッシュボードで権限に応じたアセットを読み込む。
  *
  * @param string $hook_suffix 管理画面のフック名.
  */
-function enqueue_site_info_script( string $hook_suffix ): void {
-	if ( 'index.php' !== $hook_suffix || ! should_display_site_info() ) {
+function enqueue_dashboard_assets( string $hook_suffix ): void {
+	if ( 'index.php' !== $hook_suffix || 'dashboard' !== get_current_screen()?->id || ! should_display_support( 'dashboard' ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'od-client-support-dashboard',
+		plugins_url( 'assets/dashboard-widget.css', __FILE__ ),
+		array(),
+		(string) filemtime( __DIR__ . '/assets/dashboard-widget.css' )
+	);
+
+	if ( ! current_user_can( 'view_site_health_checks' ) ) {
 		return;
 	}
 
@@ -136,25 +147,38 @@ function enqueue_site_info_script( string $hook_suffix ): void {
 	);
 }
 
-add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\enqueue_site_info_script' );
+add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\enqueue_dashboard_assets' );
 
 /**
  * サイトダッシュボードに相談窓口を登録する。
  */
 function register_support_dashboard_widget(): void {
+	global $wp_meta_boxes;
+
 	if ( ! should_display_support( 'dashboard' ) ) {
 		return;
 	}
 
-	$settings = get_support_settings();
+	$settings      = get_support_settings();
+	$default_order = false === get_user_option( 'meta-box-order_dashboard' );
 
 	wp_add_dashboard_widget(
 		'od_client_support',
 		esc_html( $settings['copy']['dashboard_title'] ?? __( 'サポート', 'od-client-support' ) ),
 		static function () use ( $settings ): void {
 			render_support_dashboard_widget( $settings );
-		}
+		},
+		null,
+		null,
+		'normal',
+		$default_order ? 'high' : 'core'
 	);
+
+	if ( $default_order ) {
+		// 優先度が同じウィジェットの順序を保ちながら、サポートを先頭に置く.
+		$boxes = &$wp_meta_boxes['dashboard']['normal']['high'];
+		$boxes = array( 'od_client_support' => $boxes['od_client_support'] ) + $boxes;
+	}
 }
 
 /**
@@ -163,44 +187,70 @@ function register_support_dashboard_widget(): void {
  * @param array $settings 共通設定.
  */
 function render_support_dashboard_widget( array $settings ): void {
-	foreach ( $settings['images'] as $url ) {
-		?>
-		<img src="<?php echo esc_url( $url ); ?>" alt="" width="64">
-		<?php
-	}
+	$provider     = $settings['provider'];
+	$images       = $settings['images'];
+	$details      = array(
+		'hours'         => __( '受付時間', 'od-client-support' ),
+		'response_time' => __( '返信目安', 'od-client-support' ),
+	);
+	$has_identity = isset( $images['logo'] ) || isset( $provider['name'] ) || isset( $provider['contact'] );
+	?>
+	<div class="od-client-support-card">
+		<?php if ( $has_identity || isset( $images['portrait'] ) ) : ?>
+			<div class="od-client-support-profile">
+				<?php if ( isset( $images['portrait'] ) ) : ?>
+					<img class="od-client-support-portrait" src="<?php echo esc_url( $images['portrait'] ); ?>" alt="" width="64" height="64">
+				<?php endif; ?>
+				<?php if ( $has_identity ) : ?>
+					<div class="od-client-support-provider">
+						<?php if ( isset( $images['logo'] ) ) : ?>
+							<img class="od-client-support-logo" src="<?php echo esc_url( $images['logo'] ); ?>" alt="<?php echo isset( $provider['name'] ) ? '' : esc_attr__( 'オレインデザイン', 'od-client-support' ); ?>" width="160">
+						<?php endif; ?>
+						<?php if ( isset( $provider['name'] ) ) : ?>
+							<p><strong><?php echo esc_html( $provider['name'] ); ?></strong></p>
+						<?php endif; ?>
+						<?php if ( isset( $provider['contact'] ) ) : ?>
+							<p><?php echo esc_html( $provider['contact'] ); ?></p>
+						<?php endif; ?>
+					</div>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 
-	foreach ( $settings['provider'] as $value ) {
-		?>
-		<p><?php echo esc_html( $value ); ?></p>
-		<?php
-	}
+		<?php if ( array_intersect_key( $provider, $details ) ) : ?>
+			<dl class="od-client-support-details">
+				<?php foreach ( $details as $key => $label ) : ?>
+					<?php if ( isset( $provider[ $key ] ) ) : ?>
+						<dt><?php echo esc_html( $label ); ?></dt>
+						<dd><?php echo esc_html( $provider[ $key ] ); ?></dd>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</dl>
+		<?php endif; ?>
 
-	if ( ! empty( $settings['topics'] ) ) {
-		?>
-		<ul class="ul-disc">
-			<?php foreach ( $settings['topics'] as $topic ) : ?>
-				<li><?php echo esc_html( $topic ); ?></li>
-			<?php endforeach; ?>
-		</ul>
-		<?php
-	}
+		<?php if ( ! empty( $settings['topics'] ) ) : ?>
+			<ul class="od-client-support-topics" role="list" aria-label="<?php esc_attr_e( '相談例', 'od-client-support' ); ?>">
+				<?php foreach ( $settings['topics'] as $topic ) : ?>
+					<li><?php echo esc_html( $topic ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
 
-	if ( isset( $settings['copy']['fees'] ) ) {
-		?>
-		<p><?php echo esc_html( $settings['copy']['fees'] ); ?></p>
-		<?php
-	}
+		<?php if ( isset( $settings['links']['contact'] ) ) : ?>
+			<?php $contact = $settings['links']['contact']; ?>
+			<a class="button button-primary" href="<?php echo esc_url( $contact['url'], array( 'http', 'https', 'mailto' ) ); ?>"><?php echo esc_html( $contact['label'] ); ?></a>
+		<?php endif; ?>
+		<?php if ( isset( $settings['copy']['fees'] ) ) : ?>
+			<p><?php echo esc_html( $settings['copy']['fees'] ); ?></p>
+		<?php endif; ?>
 
-	if ( isset( $settings['links']['contact'] ) ) {
-		$contact = $settings['links']['contact'];
-		?>
-		<p><a class="button button-primary" href="<?php echo esc_url( $contact['url'], array( 'http', 'https', 'mailto' ) ); ?>"><?php echo esc_html( $contact['label'] ); ?></a></p>
 		<?php
-	}
-
-	if ( should_display_site_info() ) {
-		render_site_info_controls( $settings['copy'] );
-	}
+		if ( should_display_site_info() ) {
+			render_site_info_controls( $settings['copy'] );
+		}
+		?>
+	</div>
+	<?php
 }
 
 add_action( 'wp_dashboard_setup', __NAMESPACE__ . '\register_support_dashboard_widget' );
