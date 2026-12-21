@@ -182,3 +182,11 @@
 - 配置未保存の初期状態で、ウィジェットがダッシュボード2列目（サイドカラム）の先頭（`od_client_support` → `dashboard_quick_press` → `dashboard_primary`）に配置されることを実測した。
 - `composer validate --strict`、`composer run lint:php`、`composer run lint`、`node --check assets/site-info.js`、および `bash scripts/package-release.sh 1.1.0` がすべて終了コード 0 で通過。配布 ZIP 内に `assets/dashboard-widget.css`、`assets/site-info.js`、同梱画像2ファイルが含まれることを確認した。候補 ZIP の SHA-256 は `f566533455e01d7fc028fad1600603c15a95ddee9025372e96189af2b1e2cd7d`。
 - HTTPS の Safari 実機およびスクリーンリーダー音声出力は未確認。
+
+### 1.1.1 の公開候補
+
+2026-12-21、WordPress 7.2・PHP 8.3.38 の隔離サイト（`wp-env`）で管理バーと配色の変更を確認した。
+
+- 管理バーの「困った時には…」が右側（`top-secondary`、アカウントメニューの左隣）に配置され、子メニュー4項目（保守・運用支援サービス、お問い合わせ、直接メールを送信、オレインデザイン公式サイト）の順序、HTTP/HTTPS 項目の `target="_blank" rel="noopener noreferrer"`、および `mailto:` 項目の別タブ属性なしを実測した。
+- ダッシュボードウィジェットの「お問い合わせ」ボタンの `target="_blank" rel="noopener noreferrer"`、および事業サイト配色（管理バー `#faa500` 角丸なし・展開サブメニュー `#01273e`、ウィジェット `#01273e` / `#0d4d68`・プロフィール白背景＆濃紺枠角丸なし）を実画面スクリーンショットで確認した。
+- `composer validate --strict`、`composer run lint:php`、`composer run lint`、`node --check assets/site-info.js`、`bash scripts/package-release.sh 1.1.1` が終了コード 0 で通過。候補 ZIP の SHA-256 は `4973ccd4db59368d4bbeb251b1c16a9bb1b4a526eb2abd091f11828248088d32`。

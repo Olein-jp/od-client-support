@@ -24,7 +24,7 @@ return array(
 		'topics_heading'               => __( 'よくあるご相談内容', 'od-client-support' ),
 		/* translators: %s: 事業者名。 */
 		'footer_message'               => __( 'ホームページのご相談は %s まで。', 'od-client-support' ),
-		'admin_bar_title'              => __( 'サポート', 'od-client-support' ),
+		'admin_bar_title'              => __( '困った時には…', 'od-client-support' ),
 		'fees'                         => __( '保守契約がなくてもご相談いただけます。有償作業が必要な場合は事前にご案内します。', 'od-client-support' ),
 		'diagnostics_heading'          => __( 'サイト情報の共有（任意）', 'od-client-support' ),
 		'diagnostics'                  => __( 'サイトの状況をいち早く伝えたい場合は、下のボタンでサイト情報をコピーし、お問い合わせ内容に添えてお送りください。', 'od-client-support' ),
@@ -44,17 +44,21 @@ return array(
 		__( '更新・保守', 'od-client-support' ),
 	),
 	'links'      => array(
+		'maintenance' => array(
+			'label' => __( '保守・運用支援サービス', 'od-client-support' ),
+			'url'   => 'https://olein-design.com/service/maintain',
+		),
 		// 問い合わせ先には、確認済みのメールアドレスを mailto: で指定できる.
 		'contact'     => array(
 			'label' => __( 'お問い合わせ', 'od-client-support' ),
 			'url'   => 'https://olein-design.com/contact',
 		),
-		'maintenance' => array(
-			'label' => __( '保守・運用支援', 'od-client-support' ),
-			'url'   => 'https://olein-design.com/service/maintain',
+		'email'       => array(
+			'label' => __( '直接メールを送信', 'od-client-support' ),
+			'url'   => 'mailto:info@olein-design.com',
 		),
 		'website'     => array(
-			'label' => __( '公式サイト', 'od-client-support' ),
+			'label' => __( 'オレインデザイン公式サイト', 'od-client-support' ),
 			'url'   => 'https://olein-design.com/',
 		),
 	),

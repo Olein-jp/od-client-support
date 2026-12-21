@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OD Client Support
  * Description: オレインデザインが納品したサイト向けのサポートプラグイン。
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires at least: 7.2
  * Requires PHP: 8.3
  * Author: Koji Kuno
@@ -46,7 +46,7 @@ function get_support_settings(): array {
 		$url   = trim( $link['url'] );
 
 		$is_web_url = preg_match( '~^https?://~i', $url ) && filter_var( $url, FILTER_VALIDATE_URL );
-		$is_email   = 'contact' === $key && 0 === stripos( $url, 'mailto:' ) && is_email( substr( $url, 7 ) );
+		$is_email   = in_array( $key, array( 'contact', 'email' ), true ) && 0 === stripos( $url, 'mailto:' ) && is_email( substr( $url, 7 ) );
 		if ( '' === $label || ( ! $is_web_url && ! $is_email ) ) {
 			unset( $settings['links'][ $key ] );
 			continue;
@@ -148,6 +148,46 @@ function enqueue_dashboard_assets( string $hook_suffix ): void {
 }
 
 add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\enqueue_dashboard_assets' );
+
+/**
+ * サイト管理画面の管理バーに表示するサポート項目の配色を追加する。
+ */
+function enqueue_admin_bar_style(): void {
+	if ( ! should_display_support( 'admin_bar' ) || ! is_admin_bar_showing() ) {
+		return;
+	}
+
+	$css = <<<'CSS'
+#wpadminbar #wp-admin-bar-od-client-support > .ab-item {
+	background: #faa500;
+	border-radius: 0;
+	color: #01273e;
+	font-weight: 600;
+}
+#wpadminbar #wp-admin-bar-od-client-support:hover > .ab-item,
+#wpadminbar #wp-admin-bar-od-client-support.hover > .ab-item,
+#wpadminbar #wp-admin-bar-od-client-support > .ab-item:focus {
+	background: #e09400;
+	border-radius: 0;
+	color: #01273e;
+}
+#wpadminbar #wp-admin-bar-od-client-support .ab-sub-wrapper {
+	background: #01273e;
+}
+#wpadminbar #wp-admin-bar-od-client-support .ab-submenu .ab-item {
+	color: #fff;
+}
+#wpadminbar #wp-admin-bar-od-client-support .ab-submenu .ab-item:hover,
+#wpadminbar #wp-admin-bar-od-client-support .ab-submenu .ab-item:focus {
+	background: #0d4d68;
+	color: #faa500;
+}
+CSS;
+
+	wp_add_inline_style( 'admin-bar', $css );
+}
+
+add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\enqueue_admin_bar_style' );
 
 /**
  * サイトダッシュボードに相談窓口を登録する。
@@ -262,8 +302,11 @@ function render_support_dashboard_widget( array $settings ): void {
 		<?php endif; ?>
 
 		<?php if ( isset( $settings['links']['contact'] ) ) : ?>
-			<?php $contact = $settings['links']['contact']; ?>
-			<a class="button button-primary od-client-support-cta" href="<?php echo esc_url( $contact['url'], array( 'http', 'https', 'mailto' ) ); ?>">
+			<?php
+			$contact     = $settings['links']['contact'];
+			$is_web_link = 1 === preg_match( '~^https?://~i', $contact['url'] );
+			?>
+			<a class="button button-primary od-client-support-cta" href="<?php echo esc_url( $contact['url'], array( 'http', 'https', 'mailto' ) ); ?>"<?php echo $is_web_link ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>>
 				<span class="dashicons dashicons-email" aria-hidden="true"></span>
 				<span><?php echo esc_html( $contact['label'] ); ?></span>
 			</a>
@@ -352,24 +395,36 @@ function register_support_admin_bar_menu( \WP_Admin_Bar $admin_bar ): void {
 		return;
 	}
 
-	$settings = get_support_settings();
-	$parent   = 'od-client-support';
-	$contact  = esc_url( $settings['links']['contact']['url'] ?? '', array( 'http', 'https', 'mailto' ) );
-	$urls     = array( '', $contact );
-	$children = array();
+	$settings       = get_support_settings();
+	$parent         = 'od-client-support';
+	$contact_raw    = $settings['links']['contact']['url'] ?? '';
+	$contact        = esc_url( $contact_raw, array( 'http', 'https', 'mailto' ) );
+	$is_web_contact = 1 === preg_match( '~^https?://~i', $contact_raw );
+	$external_meta  = array(
+		'target' => '_blank',
+		'rel'    => 'noopener noreferrer',
+	);
+	$urls           = array( '' );
+	$children       = array();
 
 	foreach ( $settings['links'] as $key => $link ) {
-		$url = esc_url( $link['url'], array( 'http', 'https' ) );
+		$raw_url = $link['url'];
+		$url     = esc_url( $raw_url, array( 'http', 'https', 'mailto' ) );
 		if ( in_array( $url, $urls, true ) ) {
 			continue;
 		}
 
-		$children[] = array(
+		$child = array(
 			'id'     => $parent . '-' . $key,
 			'parent' => $parent,
 			'title'  => esc_html( $link['label'] ),
 			'href'   => $url,
 		);
+		if ( 1 === preg_match( '~^https?://~i', $raw_url ) ) {
+			$child['meta'] = $external_meta;
+		}
+
+		$children[] = $child;
 		$urls[]     = $url;
 	}
 
@@ -377,20 +432,24 @@ function register_support_admin_bar_menu( \WP_Admin_Bar $admin_bar ): void {
 		return;
 	}
 
-	$admin_bar->add_node(
-		array(
-			'id'    => $parent,
-			'title' => esc_html( $settings['copy']['admin_bar_title'] ?? __( 'サポート', 'od-client-support' ) ),
-			'href'  => $contact,
-		)
+	$parent_node = array(
+		'id'     => $parent,
+		'parent' => 'top-secondary',
+		'title'  => esc_html( $settings['copy']['admin_bar_title'] ?? __( '困った時には…', 'od-client-support' ) ),
+		'href'   => $contact,
 	);
+	if ( $is_web_contact ) {
+		$parent_node['meta'] = $external_meta;
+	}
+
+	$admin_bar->add_node( $parent_node );
 
 	foreach ( $children as $child ) {
 		$admin_bar->add_node( $child );
 	}
 }
 
-add_action( 'admin_bar_menu', __NAMESPACE__ . '\register_support_admin_bar_menu' );
+add_action( 'admin_bar_menu', __NAMESPACE__ . '\register_support_admin_bar_menu', 100 );
 
 const SITE_INFO_ACTION = 'od_client_support_get_site_info';
 

@@ -1,5 +1,9 @@
 #od_client_support {
-	border-block-start: 3px solid var(--wp-admin-theme-color, #3858e9);
+	--od-accent: #01273e;
+	--od-accent-sub: #0d4d68;
+	--od-accent-bg: #f2f8fa;
+	--od-accent-border: #d8e5eb;
+	border-block-start: 3px solid var(--od-accent);
 }
 
 #od_client_support .od-client-support-card {
@@ -13,11 +17,9 @@
 	gap: 14px;
 	padding: 14px;
 	margin: 0 0 14px;
-	background: #f6f8ff;
-	background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 6%, #fff);
-	border: 1px solid #dbe2ff;
-	border-color: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 22%, #fff);
-	border-radius: 6px;
+	background: #fff;
+	border: 1px solid var(--od-accent);
+	border-radius: 0;
 }
 
 #od_client_support .od-client-support-portrait {
@@ -27,7 +29,7 @@
 	border: 2px solid #fff;
 	border-radius: 50%;
 	object-fit: cover;
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+	box-shadow: 0 1px 4px rgba(1, 39, 62, 0.16);
 }
 
 #od_client_support .od-client-support-provider {
@@ -49,7 +51,7 @@
 	font-size: 12px;
 	font-weight: 600;
 	line-height: 1.4;
-	color: var(--wp-admin-theme-color, #3858e9);
+	color: var(--od-accent-sub);
 }
 
 #od_client_support .od-client-support-contact-name {
@@ -57,7 +59,7 @@
 	font-size: 15px;
 	font-weight: 700;
 	line-height: 1.35;
-	color: #1d2327;
+	color: var(--od-accent);
 }
 
 #od_client_support .od-client-support-tagline {
@@ -97,7 +99,7 @@
 	height: 16px;
 	margin-block-start: 2px;
 	font-size: 16px;
-	color: var(--wp-admin-theme-color, #3858e9);
+	color: var(--od-accent-sub);
 }
 
 #od_client_support .od-client-support-detail-desc {
@@ -138,7 +140,7 @@
 	height: 18px;
 	margin-block-start: 1px;
 	font-size: 18px;
-	color: var(--wp-admin-theme-color, #3858e9);
+	color: var(--od-accent-sub);
 }
 
 #od_client_support .od-client-support-card .button {
@@ -155,9 +157,23 @@
 	min-height: 40px;
 	padding: 8px 16px;
 	box-sizing: border-box;
+	background: var(--od-accent);
+	border-color: var(--od-accent);
+	color: #fff;
 	font-size: 14px;
 	font-weight: 600;
 	text-align: center;
+}
+
+#od_client_support .od-client-support-cta:hover,
+#od_client_support .od-client-support-cta:focus {
+	background: var(--od-accent-sub);
+	border-color: var(--od-accent-sub);
+	color: #fff;
+}
+
+#od_client_support .od-client-support-cta:focus {
+	box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--od-accent-sub);
 }
 
 #od_client_support .od-client-support-cta .dashicons {
@@ -177,7 +193,7 @@
 #od_client_support .od-client-support-site-info-wrap {
 	margin-block-start: 14px;
 	padding-block-start: 14px;
-	border-block-start: 1px dashed #dcdcde;
+	border-block-start: 1px dashed var(--od-accent-border);
 }
 
 #od_client_support #od-client-support-site-info {
@@ -195,14 +211,14 @@
 	font-size: 13px;
 	font-weight: 600;
 	line-height: 1.4;
-	color: #1d2327;
+	color: var(--od-accent);
 }
 
 #od_client_support .od-client-support-diag-heading .dashicons {
 	width: 16px;
 	height: 16px;
 	font-size: 16px;
-	color: #50575e;
+	color: var(--od-accent-sub);
 }
 
 #od_client_support .od-client-support-diag-desc {
@@ -214,6 +230,18 @@
 
 #od_client_support .od-client-support-diag-actions {
 	margin: 0;
+}
+
+#od_client_support #od-client-support-site-info .button {
+	border-color: var(--od-accent-sub);
+	color: var(--od-accent-sub);
+}
+
+#od_client_support #od-client-support-site-info .button:hover,
+#od_client_support #od-client-support-site-info .button:focus {
+	background: var(--od-accent-bg);
+	border-color: var(--od-accent);
+	color: var(--od-accent);
 }
 
 #od_client_support .od-client-support-diag-status {
