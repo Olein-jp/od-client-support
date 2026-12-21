@@ -18,7 +18,7 @@ mkdir "$stage/$slug"
 cp "$slug.php" uninstall.php LICENSE README.md CHANGELOG.md "$stage/$slug/"
 mkdir "$stage/$slug/config" "$stage/$slug/assets"
 cp config/support.php "$stage/$slug/config/"
-cp assets/site-info.js "$stage/$slug/assets/"
+cp assets/dashboard-widget.css assets/site-info.js "$stage/$slug/assets/"
 if [[ -d assets/images ]]; then
     mkdir "$stage/$slug/assets/images"
     shopt -s nocasematch
